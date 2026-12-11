@@ -1,4 +1,5 @@
 import { changeGames, normalizeGame, starterGames } from './games.js';
+import { createLobby } from './lobby.js';
 
 const storageKey = 'game-center:games:v1';
 const teamsKey = 'game-center:teams:v1';
@@ -24,6 +25,7 @@ const form = select('game-form');
 const formError = select('form-error');
 const shareError = select('share-error');
 const toast = select('toast');
+const lobby = createLobby(steamLaunch);
 
 let localGames = readLocalGames();
 let knownTeams = readKnownTeams();
@@ -212,6 +214,7 @@ function renderTeams() {
 function showBoard(board) {
   const preferenceChanged = roomBoard?.preferenceVersion !== board.preferenceVersion || roomBoard?.preferences?.enabled !== board.preferences?.enabled;
   roomBoard = board;
+  lobby.setTeam(roomId, board.games);
   rememberTeam(roomId, board.name);
   if (preferenceChanged) {
     currentDemos = null;
@@ -266,6 +269,7 @@ async function syncRoom() {
 
 function openLibrary() {
   roomId = hosted ? invitePattern.exec(location.hash)?.[1] ?? null : null;
+  lobby.setTeam(null);
   roomBoard = null;
   roomError = '';
   currentDemos = null;

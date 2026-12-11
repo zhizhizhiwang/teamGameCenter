@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check public/games.js && node --check public/main.js && node --check src/steam-covers.js && node --check src/demos.js && node --check src/worker.js",
+    "check": "node --check public/games.js && node --check public/main.js && node --check public/lobby.js && node --check src/lobby.js && node --check src/steam-covers.js && node --check src/demos.js && node --check src/worker.js",
     "deploy": "npm run check && npx --yes wrangler@4.154.0 deploy"
   }
 }

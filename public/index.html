@@ -31,6 +31,7 @@
           <p id="hero-description">和队友一起维护游戏库，找下一款想玩的 Demo。</p>
           <button id="hero-create-team" class="button button-primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span>创建团队</button>
           <button id="random-button" class="button button-primary" type="button"><span class="icon icon-dice" aria-hidden="true">⚄</span>随机选一款</button>
+          <button id="lobby-jump" class="button button-quiet" type="button" hidden>组队大厅</button>
         </div>
         <a class="hero-credit" href="https://store.steampowered.com/app/548430/" target="_blank" rel="noreferrer">DEEP ROCK GALACTIC <span aria-hidden="true">↗</span></a>
       </section>
@@ -62,6 +63,48 @@
         </div>
         <div id="grid" class="game-grid"></div>
         <div id="library-message" class="library-message" hidden></div>
+      </section>
+
+      <section id="lobby-section" class="library" aria-labelledby="lobby-title" hidden>
+        <div class="library-head">
+          <h2 id="lobby-title">组队大厅</h2>
+          <span id="lobby-status" class="lobby-status" role="status" hidden></span>
+        </div>
+        <form id="lobby-join" class="lobby-join">
+          <label class="field" for="lobby-name"><span>大厅昵称</span>
+            <input id="lobby-name" maxlength="24" autocomplete="nickname" required placeholder="队友怎么称呼你？">
+          </label>
+          <button class="button button-primary" type="submit">进入大厅</button>
+        </form>
+        <p id="lobby-error" class="error-text" role="alert" hidden></p>
+        <div id="lobby-panels" class="lobby-panels" hidden>
+          <div class="lobby-panel lobby-team">
+            <div class="lobby-panel-head">
+              <h3>队友</h3>
+              <button id="lobby-leave" class="button button-quiet" type="button">离开大厅</button>
+            </div>
+            <p id="lobby-count" class="game-count"></p>
+            <ul id="lobby-members" class="lobby-members" aria-label="在线队友"></ul>
+            <label class="field" for="lobby-game"><span>本局游戏</span>
+              <select id="lobby-game" disabled></select>
+            </label>
+            <div class="lobby-actions">
+              <button id="lobby-ready" class="button button-primary" type="button" disabled>准备好了</button>
+              <a id="lobby-launch" class="button button-quiet" hidden><span class="icon icon-play" aria-hidden="true"></span>在 Steam 启动</a>
+            </div>
+          </div>
+          <div class="lobby-panel lobby-chat-panel">
+            <h3>团队聊天</h3>
+            <div class="lobby-transcript">
+              <p id="lobby-empty">还没有消息。</p>
+              <ol id="lobby-messages" class="lobby-messages" role="log" aria-label="聊天消息" hidden></ol>
+            </div>
+            <form id="lobby-chat" class="lobby-compose">
+              <input id="lobby-chat-input" maxlength="300" aria-label="聊天消息" placeholder="给队友发消息…" autocomplete="off" required>
+              <button id="lobby-send" class="button button-primary" type="submit" disabled>发送</button>
+            </form>
+          </div>
+        </div>
       </section>
 
       <section id="demos-section" class="library demo-section" aria-labelledby="demos-title" hidden>

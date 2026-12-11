@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { changeGames, maxGames, normalizeGame } from '../public/games.js';
 import { DemoCatalog, demoRefreshInterval, demoSource, recommendDemos } from './demos.js';
+import { TeamLobby } from './lobby.js';
 import { serveSteamCover } from './steam-covers.js';
 
 export { DemoCatalog };
@@ -47,6 +48,30 @@ function teamSettings(body) {
 
 export class GameRoom extends DurableObject {
   demoRefresh;
+  lobby = new TeamLobby(this.ctx);
+
+  async fetch() {
+    if (!await this.getBoard()) return json({ error: '找不到这个团队。' }, 404);
+    return this.lobby.connect();
+  }
+
+  async webSocketMessage(socket, message) {
+    try {
+      await this.lobby.message(socket, message);
+    } catch (error) {
+      console.error('Team lobby message failed', error);
+      if (socket.readyState === WebSocket.OPEN) socket.close(1011, 'Lobby update failed');
+    }
+  }
+
+  webSocketClose(socket) {
+    this.lobby.disconnected(socket);
+  }
+
+  webSocketError(socket) {
+    if (socket.readyState === WebSocket.OPEN) socket.close(1011, 'Lobby connection failed');
+    this.lobby.disconnected(socket);
+  }
 
   async create(games, name = '开黑团队') {
     const board = { name, revision: 0, preferenceVersion: 0, preferences: defaultPreferences, games };
@@ -216,11 +241,21 @@ export default {
       return json({ roomId, ...board }, 201);
     }
 
-    const match = /^\/api\/(?:teams|rooms)\/([a-f0-9]{32})(?:\/(games|settings|demos)(?:\/([1-9]\d{0,9}))?)?$/.exec(url.pathname);
+    const match = /^\/api\/(?:teams|rooms)\/([a-f0-9]{32})(?:\/(games|settings|demos|lobby)(?:\/([1-9]\d{0,9}))?)?$/.exec(url.pathname);
     if (!match) return json({ error: '找不到这个页面。' }, 404);
 
     const [, roomId, section, appId] = match;
     const room = env.GAME_ROOMS.getByName(roomId);
+
+    if (section === 'lobby' && !appId && method === 'GET') {
+      if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+        return json({ error: '大厅需要 WebSocket 连接。' }, 426);
+      }
+      if (request.headers.get('Origin') !== url.origin) {
+        return json({ error: '请从游戏中心页面进入大厅。' }, 403);
+      }
+      return room.fetch(request);
+    }
 
     if (method === 'GET' && !section) {
       const board = await room.getBoard();

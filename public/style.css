@@ -98,6 +98,36 @@ input::placeholder { color: #99a7a4; opacity: 1; }
 .team-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .team-list .button { white-space: normal; text-align: left; }
 .team-list-empty { margin: 0; color: var(--muted); }
+.lobby-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.lobby-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #f6b29d; }
+.lobby-status[data-connected]::before { background: var(--accent); }
+.lobby-join, .lobby-panel { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.lobby-join { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.lobby-join .field { flex: 0 1 295px; margin: 0; }
+.lobby-panels { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.75fr); gap: 16px; margin-top: 12px; }
+.lobby-panel { min-width: 0; }
+.lobby-panel h3 { margin: 0; font-size: 17px; }
+.lobby-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lobby-panel-head .button { min-height: 30px; padding-inline: 8px; font-size: 12px; }
+.lobby-members, .lobby-messages { list-style: none; padding: 0; margin: 0; overflow-y: auto; }
+.lobby-members { max-height: 149px; margin-top: 8px; }
+.lobby-member { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; }
+.lobby-member-name, .lobby-message { overflow-wrap: anywhere; }
+.lobby-member-state { flex: none; color: var(--muted); font-size: 12px; }
+.lobby-member-state[data-ready] { color: var(--accent); }
+.lobby-actions, .lobby-compose { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lobby-actions .button { min-height: 38px; }
+.lobby-chat-panel { display: flex; flex-direction: column; gap: 12px; }
+.lobby-transcript { display: flex; flex: 1; align-items: stretch; min-height: 170px; border: 1px solid #333d40; border-radius: 9px; background: #141a1c; }
+.lobby-transcript > p { margin: auto; padding: 12px; color: var(--muted); font-size: 13px; }
+.lobby-messages { width: 100%; max-height: 247px; padding: 0 12px; }
+.lobby-message { padding: 10px 0; }
+.lobby-message + .lobby-message { border-top: 1px solid #2a3335; }
+.lobby-message-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.lobby-message-meta strong { color: var(--accent); }
+.lobby-message p { margin: 2px 0 0; white-space: pre-wrap; }
+.lobby-compose { margin: 0; flex-wrap: nowrap; }
+.lobby-compose input { flex: 1; width: 100%; min-width: 0; padding: 8px 11px; color: var(--text); border: 1px solid #3e4a4b; border-radius: 8px; background: #141a1b; }
 .demo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 .demos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .demo-card { display: flex; flex-direction: column; overflow: hidden; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
@@ -146,6 +176,7 @@ input::placeholder { color: #99a7a4; opacity: 1; }
   .library { margin-top: 25px; }
   .library-head { flex-wrap: wrap; align-items: center; gap: 12px; }
   .library-actions { width: 100%; justify-content: space-between; }
+  .lobby-panels { grid-template-columns: minmax(0, 1fr); }
   .search { width: auto; flex: 1; }
   .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .demos-grid { grid-template-columns: 1fr; }
