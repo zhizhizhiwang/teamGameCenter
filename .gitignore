@@ -1,0 +1,7 @@
+.wrangler/
+node_modules/
+.dev.vars*
+.env*
+/game-center-demo.html
+
+/game-center-web-demo.zip

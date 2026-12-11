@@ -1,0 +1,25 @@
+{
+  "name": "game-center-web-demo",
+  "main": "./src/worker.js",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "gamecenter.zhizhiwang.dpdns.org", "custom_domain": true }
+  ],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "ai": { "binding": "AI" },
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "GAME_ROOMS", "class_name": "GameRoom" },
+      { "name": "DEMO_CATALOG", "class_name": "DemoCatalog" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["GameRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["DemoCatalog"] }
+  ]
+}

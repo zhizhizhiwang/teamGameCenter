@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#121618">
+    <title>游戏中心</title>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="/">
+          <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          游戏中心
+        </a>
+        <div class="topbar-actions">
+          <span id="library-mode" class="library-mode"><i aria-hidden="true"></i><span>本机游戏库</span></span>
+          <button id="teams-button" class="button button-quiet" type="button">切换团队</button>
+          <button id="share-button" class="button button-primary" type="button"><span class="icon icon-link" aria-hidden="true"></span><span>创建团队</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="hero-title">
+        <img id="hero-art" class="hero-art" alt="" decoding="async">
+        <div class="hero-content">
+          <h1 id="hero-title"><span id="hero-name">今晚玩什么</span><span id="hero-question">？</span></h1>
+          <p id="hero-description">和队友一起维护游戏库，找下一款想玩的 Demo。</p>
+          <button id="hero-create-team" class="button button-primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span>创建团队</button>
+          <button id="random-button" class="button button-primary" type="button"><span class="icon icon-dice" aria-hidden="true">⚄</span>随机选一款</button>
+        </div>
+        <a class="hero-credit" href="https://store.steampowered.com/app/548430/" target="_blank" rel="noreferrer">DEEP ROCK GALACTIC <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section id="teams-section" class="library teams-section" aria-labelledby="teams-title">
+        <div class="library-head">
+          <div>
+            <h2 id="teams-title">我的团队</h2>
+            <p class="game-count">通过邀请链接访问的团队会保存在当前浏览器。</p>
+          </div>
+          <button id="join-team" class="button button-quiet" type="button">通过链接加入</button>
+        </div>
+        <div id="team-list" class="team-list"></div>
+      </section>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="library-head">
+          <div>
+            <h2 id="library-title">游戏库</h2>
+            <p id="game-count" class="game-count" aria-live="polite"></p>
+          </div>
+          <div class="library-actions">
+            <label class="search">
+              <span class="icon icon-search" aria-hidden="true"></span>
+              <input id="search" type="search" placeholder="搜索游戏" aria-label="搜索游戏" maxlength="64">
+            </label>
+            <button id="add-button" class="button button-primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span>添加游戏</button>
+          </div>
+        </div>
+        <div id="grid" class="game-grid"></div>
+        <div id="library-message" class="library-message" hidden></div>
+      </section>
+
+      <section id="demos-section" class="library demo-section" aria-labelledby="demos-title" hidden>
+        <div class="library-head">
+          <div>
+            <h2 id="demos-title">团队 Demo 推荐</h2>
+            <p id="demos-status" class="game-count" aria-live="polite"></p>
+          </div>
+          <div class="demo-actions">
+            <button id="refresh-demos" type="button" class="button button-quiet" hidden>查看最新</button>
+            <button id="edit-preferences" type="button" class="button button-primary">团队设置</button>
+          </div>
+        </div>
+        <div id="demos-grid" class="game-grid demos-grid"></div>
+      </section>
+
+      <footer class="footer">
+        <p><span class="icon icon-info" aria-hidden="true">i</span> 启动游戏需要在电脑上安装 Steam 客户端。</p>
+        <a href="https://store.steampowered.com/about/" target="_blank" rel="noreferrer">获取 Steam <span aria-hidden="true">↗</span></a>
+      </footer>
+    </main>
+
+    <dialog id="game-dialog" class="modal" aria-labelledby="game-dialog-title">
+      <form id="game-form">
+        <div class="modal-head">
+          <h2 id="game-dialog-title">添加游戏</h2>
+          <button class="button button-icon" type="button" data-close aria-label="关闭">×</button>
+        </div>
+        <label class="field">
+          <span>游戏名称</span>
+          <input id="game-name" name="name" required maxlength="64" placeholder="例如 Portal 2" autofocus>
+        </label>
+        <label class="field">
+          <span>Steam 商店链接或 AppID</span>
+          <input id="game-app-id" name="appId" required maxlength="500" spellcheck="false" placeholder="例如 620">
+        </label>
+        <label class="field">
+          <span>备注 <small>选填</small></span>
+          <input id="game-note" name="note" maxlength="30" placeholder="例如 双人解谜">
+        </label>
+        <p id="form-error" class="error-text" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button id="remove-game" class="button button-danger" type="button" hidden>移除卡片</button>
+          <button class="button button-quiet" type="button" data-close>取消</button>
+          <button id="save-game" class="button button-primary" type="submit">添加游戏</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="share-dialog" class="modal" aria-labelledby="share-title">
+      <div class="modal-head">
+        <h2 id="share-title">创建团队</h2>
+        <button class="button button-icon" type="button" data-close aria-label="关闭">×</button>
+      </div>
+      <p id="share-description" class="modal-description"></p>
+      <form id="create-team-form">
+        <label class="field">
+          <span>团队名称</span>
+          <input name="name" id="team-name" maxlength="40" required placeholder="例如 周末开黑">
+        </label>
+      </form>
+      <form id="join-team-form" hidden>
+        <label class="field">
+          <span>团队邀请链接</span>
+          <input id="team-invite" maxlength="500" required spellcheck="false" placeholder="粘贴队友发送的链接">
+        </label>
+      </form>
+      <label id="share-link-field" class="field" hidden>
+        <span>共享链接</span>
+        <input id="share-link" readonly>
+      </label>
+      <p id="share-error" class="error-text" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button id="create-room" class="button button-primary" type="submit" form="create-team-form">创建团队</button>
+        <button id="join-room" class="button button-primary" type="submit" form="join-team-form" hidden>加入团队</button>
+        <button id="copy-room" class="button button-primary" type="button" hidden>复制邀请链接</button>
+      </div>
+    </dialog>
+
+    <dialog id="preferences-dialog" class="modal" aria-labelledby="preferences-title">
+      <form id="preferences-form">
+        <div class="modal-head">
+          <h2 id="preferences-title">团队设置</h2>
+          <button class="button button-icon" type="button" data-close aria-label="关闭">×</button>
+        </div>
+        <label class="field">
+          <span>团队名称</span>
+          <input name="name" maxlength="40" required>
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" name="enabled">
+          <span>定期更新团队的 Demo 推荐</span>
+        </label>
+        <label class="field">
+          <span>优先推荐的玩法</span>
+          <select name="mode">
+            <option value="any">不限</option>
+            <option value="coop">合作</option>
+            <option value="multiplayer">多人</option>
+            <option value="solo">单人</option>
+          </select>
+        </label>
+        <label class="checkbox-field">
+          <input type="checkbox" name="preferChinese">
+          <span>优先推荐支持简体中文的 Demo</span>
+        </label>
+        <label class="field">
+          <span>想玩什么 <small>选填</small></span>
+          <textarea name="notes" rows="3" maxlength="250" placeholder="例如平时 3–4 人，喜欢合作探索、建造，少推荐恐怖游戏。"></textarea>
+        </label>
+        <p id="preferences-error" class="error-text" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="button button-quiet" type="button" data-close>取消</button>
+          <button id="save-preferences" class="button button-primary" type="submit">保存设置</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="pick-dialog" class="modal" aria-labelledby="pick-title">
+      <div class="modal-head">
+        <h2 id="pick-title">今晚玩这款？</h2>
+        <button class="button button-icon" type="button" data-close aria-label="关闭">×</button>
+      </div>
+      <div id="picked-game"></div>
+      <div class="modal-actions">
+        <button id="reroll-button" class="button button-quiet" type="button">再抽一次</button>
+        <a id="launch-pick" class="button button-primary"><span class="icon icon-play" aria-hidden="true"></span>在 Steam 启动</a>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>
